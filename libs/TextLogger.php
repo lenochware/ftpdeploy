@@ -16,7 +16,7 @@ class TextLogger
 
 	function __destruct()
 	{
-		fclose($this->file);
+		if ($this->file) fclose($this->file);
 	}
 
 	function getHtmlOutput()
@@ -26,7 +26,7 @@ class TextLogger
 
 	function log($message)
 	{
-		fwrite($this->file, $message."\n");
+		if ($this->file) fwrite($this->file, $message."\n");
 		$this->output .= $message."\n";
 
 		// if ($options['output'] == 'screen') {

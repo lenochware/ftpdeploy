@@ -166,7 +166,7 @@ function commitAction($task)
   }
 
   $this->result['time'] = round(microtime(true) - $startTime, 2);
-  $this->logger->log(paramstr("Aktualizováno {ok} souborů, {failed} chyb ({time}s)\n", $this->result));
+  $this->logger->log(Str::format("Aktualizováno {ok} souborů, {failed} chyb ({time}s)\n", $this->result));
 
   //dump($modified, $deleted);
   $this->saveHashFile($task, $hashes);
@@ -233,7 +233,7 @@ protected function prepareData($config, $data)
         break;
       
       default:
-        $this->logger->log(paramstr("Unknown status '{0}' of file '{1}'", [$status, $fileName]));
+        $this->logger->log(Str::format("Unknown status '{0}' of file '{1}'", [$status, $fileName]));
         break;
     }
   }
@@ -290,12 +290,27 @@ protected function getDiff($sourceDir, $savedHashes, $hashes)
 protected function loadHashFile($task)
 {
   $hashFile = './data/'.$task.'.md5';
-  return file_exists($hashFile)? json_decode(file_get_contents($hashFile), true) : array();
+  if (!file_exists($hashFile)) return array();
+
+  $hashes = json_decode(file_get_contents($hashFile), true);
+  if (!is_array($hashes)) {
+    $this->app->error("Soubor '%s' je poškozený. Smažte ho a úlohu inicializujte znovu.", null, $hashFile);
+  }
+
+  return $hashes;
 }
 
 protected function getConfig($task)
 {
-  $options = include('config/'.$task.'.php');
+  $configFile = 'config/'.$task.'.php';
+  if (!file_exists($configFile)) {
+    $this->app->error("Konfigurace úlohy '%s' nenalezena.", null, $task);
+  }
+
+  $options = include($configFile);
+  if (!is_array($options) or !isset($options['local'], $options['remote'])) {
+    $this->app->error("Konfigurace úlohy '%s' je neplatná (chybí 'local' nebo 'remote').", null, $task);
+  }
 
   $include = array_get($options, 'include', []);
   $exclude = array_get($options, 'exclude', []);
@@ -353,7 +368,7 @@ protected function getTasks()
  */
 public function diffAction($file, $repository)
 {  
-  $config = include './config/' . $repository . '.php';
+  $config = $this->getConfig($repository);
 
   $tofileName = $config['local'] . '/' . $file;
   $to_file = file_exists($tofileName)? file_get_contents($tofileName) : '';

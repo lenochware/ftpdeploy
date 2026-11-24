@@ -57,22 +57,22 @@ class SftpDriver
 
 	function deleteFile($fileName)
 	{
-		return unlink('ssh2.sftp://' . $this->sftp . $this->rootDir.'/'.$fileName);
+		return unlink('ssh2.sftp://' . intval($this->sftp) .$this->rootDir.'/'.$fileName);
 	}
 
 	public function mkDir($directory)
 	{
-		mkdir('ssh2.sftp://' . $this->sftp . $this->rootDir.'/'.$directory, 0755, true);
+		mkdir('ssh2.sftp://' . intval($this->sftp) .$this->rootDir.'/'.$directory, 0755, true);
  	}
 
 	public function isDir($directory) {
-		return is_dir('ssh2.sftp://' . $this->sftp . $this->rootDir.'/'.$directory);
+		return is_dir('ssh2.sftp://' . intval($this->sftp) .$this->rootDir.'/'.$directory);
 	}
 
    
 	public function getFile($filePath)
 	{
-		$uri = 'ssh2.sftp://' . $this->sftp . $this->rootDir.'/'.$filePath;
+		$uri = 'ssh2.sftp://' . intval($this->sftp) .$this->rootDir.'/'.$filePath;
 
 		if (!file_exists($uri)) return '';
 
