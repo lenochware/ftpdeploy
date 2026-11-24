@@ -21,6 +21,7 @@ function indexAction() {
 
 function historyAction($task)
 {
+  $task = sanitize($task, 'file-id');
   $script = "<script> window.scrollTo(0, document.body.scrollHeight); </script>";
   return '<pre>'.@file_get_contents('./data/log/'.$task.'.log').'</pre>' . $script;
 }
@@ -28,9 +29,9 @@ function historyAction($task)
 /** Run if no deploy has been done yet - add files to monitoring. */
 function initAction($task)
 {
-  $this->logger = new TextLogger($task);
-
   $task = sanitize($task, 'file-id');
+
+  $this->logger = new TextLogger($task);
 
   $config = $this->getConfig($task);
 
@@ -119,6 +120,7 @@ function skipAction($task)
 
   foreach ($rows as $row) {
     list($fileName, $status) = explode('*', $row['FILE']);
+    if (!is_safe_path($fileName)) continue;
 
     if (file_exists($sourcedir.'/'.$fileName)) {
       $hashes[$fileName] = $this->hash($sourcedir.'/'.$fileName);
@@ -136,10 +138,10 @@ function skipAction($task)
 /** Copy or delete selected files to remote server. */
 function commitAction($task)
 {
+  $task = sanitize($task, 'file-id');
   $this->logger = new TextLogger($task);
 
   $data = (array)($_POST['data'] ?? []);
-  $task = sanitize($task, 'file-id');
   $config = $this->getConfig($task);
   if (($config['password'] ?? null) != ($data['PASSWORD'] ?? null)) {
     $this->app->error('Chybné heslo.');
@@ -218,6 +220,11 @@ protected function prepareData($config, $data)
 
   foreach ((array)$data as $row) {
     list($fileName, $status) = explode('*', $row['FILE']);
+    if (!is_safe_path($fileName)) {
+      $this->logger->log(Str::format("Invalid file path '{0}'", [$fileName]));
+      continue;
+    }
+
     switch ($status) {
       case 'deleted':
         $deleted[] = $fileName;
@@ -368,6 +375,11 @@ protected function getTasks()
  */
 public function diffAction($file, $repository)
 {  
+  if (!is_safe_path($file)) {
+    return 'Neplatná cesta k souboru.';
+  }
+
+  $repository = sanitize($repository, 'file-id');
   $config = $this->getConfig($repository);
 
   $tofileName = $config['local'] . '/' . $file;
