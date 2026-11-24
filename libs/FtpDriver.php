@@ -23,9 +23,11 @@ class FtpDriver
 			$this->connection = @ftp_connect($datasource['host']);
 		}
 
-		$ok = @ftp_login($this->connection, $datasource['user'], $datasource['pass']);
+		if (!$this->connection) throw new Exception('FTP connection failed.');
+
+		$ok = @ftp_login($this->connection, $datasource['user'] ?? '', $datasource['pass'] ?? '');
 			
-		if ($datasource['options']['passive']) {
+		if (!empty($datasource['options']['passive'])) {
 			ftp_pasv($this->connection, true);
 		}
 		

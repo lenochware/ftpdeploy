@@ -21,9 +21,13 @@ class SftpDriver
 	function connect($datasource)
 	{
 		$this->rootDir = $datasource['path'];
-		$this->connection = ssh2_connect($datasource['host'], $datasource['port'] ?: 22);
+		$this->connection = ssh2_connect($datasource['host'], !empty($datasource['port'])? $datasource['port'] : 22);
 
-		if (!@ssh2_auth_password($this->connection, $datasource['user'], $datasource['pass'])) {
+		if (!$this->connection) {
+		  throw new Exception('SFTP connection failed.');
+		}
+
+		if (!@ssh2_auth_password($this->connection, $datasource['user'] ?? '', $datasource['pass'] ?? '')) {
 		  throw new Exception('SFTP authentication failed.');
 		}
 

@@ -10,9 +10,9 @@ function sanitize($s, $type) {
   	'alphanum' => '/\w+/i',
   	'file-id' => '/[\w\._-]+/i',
   );
-  if (!$pattern[$type]) throw new Exception("Unknown type '$type'");
+  if (!isset($pattern[$type])) throw new Exception("Unknown type '$type'");
   $s= preg_match($pattern[$type], $s, $matches);
-  return $matches[0];
+  return $matches[0] ?? null;
 }
 
 ?>

@@ -26,12 +26,15 @@ class FileSync
 	function connect($uri)
 	{
 		$datasource = parse_url($uri);
+		if (!$datasource) {
+			throw new Exception("Unknown datasource type '$uri'.");
+		}
 		if (isset($datasource['query'])) {
 			parse_str($datasource['query'], $datasource['options']); 
 		}
-		$datasource['path'] = $this->normalizeDir($datasource['path']);
+		$datasource['path'] = $this->normalizeDir($datasource['path'] ?? '');
 
-		switch ($datasource['scheme']) {
+		switch ($datasource['scheme'] ?? '') {
 			case 'ftp':
 			case 'ftps':
 				$this->remote = new FtpDriver($datasource);

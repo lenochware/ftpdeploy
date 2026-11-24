@@ -94,7 +94,7 @@ function previewAction($task)
     $grid->values['COLOR'] = $config['color'];
   }
 
-  $datasource = parse_url($config['remote']) + ['host' => '', 'scheme' => '', 'path' => ''];
+  $datasource = (parse_url($config['remote']) ?: []) + ['host' => '', 'scheme' => '', 'path' => ''];
   $grid->values['HOST'] = $datasource['host'];
 
   if ($datasource['scheme'] =='ftps') {
@@ -111,7 +111,7 @@ function previewAction($task)
 
 function skipAction($task)
 {
-  $rows = (array)$_POST['rowdata'];
+  $rows = (array)($_POST['rowdata'] ?? []);
   $task = sanitize($task, 'file-id');
   $config = $this->getConfig($task);
   $hashes = $this->loadHashFile($task);
@@ -138,16 +138,16 @@ function commitAction($task)
 {
   $this->logger = new TextLogger($task);
 
-  $data = $_POST['data'];
+  $data = (array)($_POST['data'] ?? []);
   $task = sanitize($task, 'file-id');
   $config = $this->getConfig($task);
-  if ($config['password'] != $data['PASSWORD']) {
+  if (($config['password'] ?? null) != ($data['PASSWORD'] ?? null)) {
     $this->app->error('Chybné heslo.');
   }
 
-  $this->logger->log('Deploy '.now().' '.$data['COMMENT']);
+  $this->logger->log('Deploy '.now().' '.($data['COMMENT'] ?? ''));
 
-  list($modified, $deleted, $unwatch) = $this->prepareData($config, $_POST['rowdata']);
+  list($modified, $deleted, $unwatch) = $this->prepareData($config, $_POST['rowdata'] ?? []);
 
   $fs = new FileSync;
   $fs->connect($config['remote']);
