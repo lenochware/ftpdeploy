@@ -358,9 +358,13 @@ public function diffAction($file, $repository)
   $tofileName = $config['local'] . '/' . $file;
   $to_file = file_exists($tofileName)? file_get_contents($tofileName) : '';
 
-  $fs = new FileSync;
-  $fs->connect($config['remote']);
-  $from_file = $fs->getFile($file);
+  try {
+    $fs = new FileSync;
+    $fs->connect($config['remote']);
+    $from_file = $fs->getFile($file);    
+  } catch(Exception $e) {
+    return $e->getMessage();
+  }
 
   if (!empty($config['charset'])) {
     $from_file = iconv($config['charset'], 'utf-8', $from_file);
